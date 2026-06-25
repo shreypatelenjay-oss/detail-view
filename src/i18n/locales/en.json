@@ -1,0 +1,72 @@
+{
+  "common": {
+    "loading": "Loading…",
+    "retry": "Retry",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saved": "Saved",
+    "saveFailed": "Save failed",
+    "saveFailedDetail": "{action} — {reason} (changes reverted)",
+    "deleteFailed": "Delete failed",
+    "notSet": "Not set",
+    "noRecords": "No records.",
+    "yes": "Yes",
+    "no": "No",
+    "tryAgain": "Try again",
+    "page": "{current} / {total}",
+    "editAll": "Edit",
+    "expand": "Expand",
+    "collapse": "Collapse",
+    "copy": "Copy",
+    "copied": "Copied!"
+  },
+  "record": {
+    "noneFound": "No records found.",
+    "comingSoon": "Edit page coming soon",
+    "comingSoonDesc": "This page is currently being designed.",
+    "back": "Back",
+    "deleted": "{label} deleted",
+    "deletedSummary": "Deleted",
+    "stageUpdated": "Stage updated",
+    "movedTo": "Moved to {stage}",
+    "followupUpdated": "Follow-up updated",
+    "assigned": "Assigned",
+    "assignedTo": "Assigned to {name}",
+    "commentAdded": "Comment added",
+    "activityLogged": "Activity logged",
+    "newActivity": "New activity added",
+    "closedLost": "Closed Lost",
+    "closedLostDetail": "{label} marked as Closed Lost",
+    "fieldUpdated": "{label} updated",
+    "fieldsUpdated": "{n} fields updated",
+    "stagePermissionDenied": "You do not have permission to change to this stage.",
+    "notAllowed": "Not allowed",
+    "conflictTitle": "Conflict detected",
+    "conflictDetail": "This record was edited by someone else while you were working. Choose how to continue.",
+    "conflictAcceptServer": "Use latest version",
+    "conflictKeepLocal": "Keep my changes"
+  },
+  "subPanel": {
+    "empty": "No records.",
+    "add": "Add",
+    "loading": "Loading…",
+    "rangeOfTotal": "{start}–{end} of {total}"
+  },
+  "header": {
+    "edit": "Edit",
+    "checkIn": "Check In",
+    "checkOut": "Check Out",
+    "duplicate": "Duplicate {label}",
+    "delete": "Delete {label}",
+    "closeLost": "Close Lost",
+    "viewChangeLog": "View Change Log",
+    "previousRecord": "Previous record",
+    "nextRecord": "Next record",
+    "moreOptions": "More options",
+    "sla": {
+      "title": "SLA timers",
+      "expired": "Expired",
+      "moreTimers": "{count} more"
+    }
+  }
+}

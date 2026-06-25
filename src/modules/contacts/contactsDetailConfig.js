@@ -1,0 +1,370 @@
+/** @type {import('../configTypes.js').ModuleConfig} */
+export const contactsDetailConfig = {
+  module: 'contacts',
+  moduleLabel: 'Contact',
+  pluralLabel: 'Contacts',
+  recordLabelField: 'fullName',
+
+  leftPanel: {
+    avatarField: 'fullName',
+    aboutFields: ['email', 'phone', 'accountName', 'contactOwner'],
+    actionButtons: ['whatsapp', 'email', 'call'],
+    showTags: true,
+    showComments: true,
+    showCheckin: false,
+  },
+
+  stages: {
+    enabled: false,
+    items: [],
+    celebrationStage: null,
+  },
+
+  tabs: [
+    {
+      key: 'overview',
+      label: 'Overview',
+      panels: [
+        {
+          key: 'contact_info',
+          type: 'fields',
+          title: 'Contact Information',
+          collapsible: true,
+          defaultOpen: true,
+          layout: 'grid-2',
+          fields: [
+            'jobTitle',
+            'department',
+            'accountName',
+            'contactOwner',
+            'reportsTo',
+            'birthday',
+          ],
+        },
+        {
+          key: 'address',
+          type: 'address',
+          title: 'Address',
+          collapsible: true,
+          defaultOpen: true,
+          fields: ['street', 'city', 'state', 'country', 'postalCode'],
+          copyAddress: {
+            street: 'street',
+            city: 'city',
+            state: 'state',
+            postalCode: 'postalCode',
+            country: 'country',
+          },
+        },
+      ],
+    },
+    {
+      key: 'professional',
+      label: 'Professional Details',
+      panels: [
+        {
+          key: 'professional_info',
+          type: 'fields',
+          title: 'Work Information',
+          collapsible: true,
+          defaultOpen: true,
+          layout: 'grid-2',
+          fields: [
+            'jobTitle',
+            'department',
+            'employeeId',
+            'workLocation',
+            'timezone',
+            'reportsTo',
+            'assistantName',
+            'assistantPhone',
+          ],
+        },
+        {
+          key: 'company_info',
+          type: 'fields',
+          title: 'Company Details',
+          collapsible: true,
+          defaultOpen: true,
+          layout: 'grid-2',
+          fields: ['accountName', 'industry', 'companyRevenue', 'companySize', 'website'],
+        },
+      ],
+    },
+    {
+      key: 'social',
+      label: 'Social & Communication',
+      panels: [
+        {
+          key: 'social_profiles',
+          type: 'fields',
+          title: 'Social Profiles',
+          collapsible: true,
+          defaultOpen: true,
+          layout: 'grid-2',
+          fields: ['linkedIn', 'twitter', 'facebook', 'skype'],
+        },
+        {
+          key: 'communication_prefs',
+          type: 'fields',
+          title: 'Communication Preferences',
+          collapsible: true,
+          defaultOpen: true,
+          layout: 'grid-2',
+          fields: [
+            'preferredContactMethod',
+            'preferredLanguage',
+            'emailOptIn',
+            'smsOptIn',
+            'whatsappOptIn',
+            'doNotCall',
+            'doNotEmail',
+          ],
+        },
+      ],
+    },
+    {
+      key: 'kyc',
+      label: 'KYC & Compliance',
+      panels: [
+        {
+          key: 'kyc_info',
+          type: 'fields',
+          title: 'Identity Verification',
+          collapsible: true,
+          defaultOpen: true,
+          layout: 'grid-2',
+          fields: ['pan', 'aadhaar', 'kycStatus', 'kycVerifiedDate', 'kycVerifiedBy'],
+        },
+        {
+          key: 'compliance_info',
+          type: 'fields',
+          title: 'Compliance Details',
+          collapsible: true,
+          defaultOpen: true,
+          layout: 'grid-2',
+          fields: ['consentDate', 'gdprStatus', 'dataRetentionPolicy', 'lastAuditDate'],
+        },
+      ],
+    },
+    {
+      key: 'crm_insights',
+      label: 'CRM Insights',
+      panels: [
+        {
+          key: 'engagement_metrics',
+          type: 'fields',
+          title: 'Engagement Metrics',
+          collapsible: true,
+          defaultOpen: true,
+          layout: 'grid-2',
+          fields: [
+            'totalInteractions',
+            'lastInteractionDate',
+            'lastInteractionType',
+            'openDeals',
+            'wonDeals',
+            'totalRevenue',
+            'npsScore',
+            'satisfactionScore',
+          ],
+        },
+        {
+          key: 'follow_up',
+          type: 'fields',
+          title: 'Follow-up',
+          collapsible: true,
+          defaultOpen: true,
+          layout: 'grid-2',
+          fields: [
+            'nextFollowUpDate',
+            'nextFollowUpType',
+            'followUpOwner',
+            'lastContacted',
+          ],
+        },
+      ],
+    },
+    {
+      key: 'custom',
+      label: 'Custom Fields',
+      panels: [
+        {
+          key: 'custom_fields',
+          type: 'fields',
+          title: 'Additional Information',
+          collapsible: true,
+          defaultOpen: true,
+          layout: 'grid-2',
+          fields: [
+            'customField1',
+            'customField2',
+            'customField3',
+            'customField4',
+            'referralSource',
+            'leadConvertedFrom',
+            'campaignName',
+            'tags',
+          ],
+        },
+      ],
+    },
+    {
+      key: 'activities',
+      label: 'History',
+      panels: [
+        {
+          key: 'activity_timeline',
+          type: 'activity',
+          title: 'History',
+          collapsible: true,
+          defaultOpen: true,
+          activityTypes: ['call', 'email', 'whatsapp', 'comment'],
+          subTabs: ['All', 'Calls', 'Emails', 'Messages', 'Notes'],
+        },
+      ],
+    },
+  ],
+
+  rightPanel: {
+    quickInsights: {
+      assignedField: 'contactOwner',
+      assignedLabel: 'Assigned To',
+    },
+    relatedModules: {
+      enabled: true,
+      modules: ['deals', 'tasks', 'meetings', 'documents'],
+    },
+  },
+
+  fields: {
+    // Core
+    fullName: { label: 'Full Name', type: 'text', editable: true },
+    jobTitle: { label: 'Job Title', type: 'text', editable: true },
+    email: { label: 'Email', type: 'email', editable: true, verifiedAtKey: 'emailVerifiedAt' },
+    phone: { label: 'Phone', type: 'phone', editable: true, verifiedAtKey: 'phoneVerifiedAt' },
+    department: { label: 'Department', type: 'text', editable: true },
+    accountName: { label: 'Account Name', type: 'relate', editable: true },
+    contactOwner: { label: 'Contact Owner', type: 'relate', editable: true },
+    reportsTo: { label: 'Reports To', type: 'relate', editable: true },
+    birthday: { label: 'Birthday', type: 'date', editable: true },
+
+    // Address
+    street: { label: 'Street', type: 'text', editable: true },
+    city: { label: 'City', type: 'text', editable: true },
+    state: { label: 'State', type: 'text', editable: true },
+    country: {
+      label: 'Country',
+      type: 'select',
+      editable: true,
+      options: ['India', 'USA', 'UK', 'Singapore', 'UAE'],
+    },
+    postalCode: { label: 'Postal Code', type: 'text', editable: true },
+
+    // Professional
+    employeeId: { label: 'Employee ID', type: 'text', editable: false },
+    workLocation: { label: 'Work Location', type: 'text', editable: true },
+    timezone: {
+      label: 'Timezone',
+      type: 'select',
+      editable: true,
+      options: ['IST (UTC+5:30)', 'EST (UTC-5)', 'GMT (UTC+0)', 'SGT (UTC+8)', 'GST (UTC+4)'],
+    },
+    assistantName: { label: 'Assistant Name', type: 'text', editable: true },
+    assistantPhone: { label: 'Assistant Phone', type: 'phone', editable: true },
+    industry: {
+      label: 'Industry',
+      type: 'select',
+      editable: true,
+      options: ['Technology / SaaS', 'Banking & Finance', 'Healthcare', 'Manufacturing', 'Retail'],
+    },
+    companyRevenue: { label: 'Company Revenue', type: 'currency', editable: false, currency: 'INR' },
+    companySize: {
+      label: 'Company Size',
+      type: 'select',
+      editable: true,
+      options: ['1–50', '51–200', '201–500', '500+'],
+    },
+    website: { label: 'Website', type: 'url', editable: true },
+
+    // Social
+    linkedIn: { label: 'LinkedIn', type: 'url', editable: true },
+    twitter: { label: 'Twitter / X', type: 'text', editable: true },
+    facebook: { label: 'Facebook', type: 'url', editable: true },
+    skype: { label: 'Skype', type: 'text', editable: true },
+
+    // Communication Preferences
+    preferredContactMethod: {
+      label: 'Preferred Contact Method',
+      type: 'select',
+      editable: true,
+      options: ['Email', 'Phone', 'WhatsApp', 'SMS', 'In Person'],
+    },
+    preferredLanguage: {
+      label: 'Preferred Language',
+      type: 'select',
+      editable: true,
+      options: ['English', 'Hindi', 'Tamil', 'Telugu', 'Gujarati'],
+    },
+    emailOptIn: { label: 'Email Opt-In', type: 'select', editable: true, options: ['Yes', 'No'] },
+    smsOptIn: { label: 'SMS Opt-In', type: 'select', editable: true, options: ['Yes', 'No'] },
+    whatsappOptIn: { label: 'WhatsApp Opt-In', type: 'select', editable: true, options: ['Yes', 'No'] },
+    doNotCall: { label: 'Do Not Call', type: 'select', editable: true, options: ['Yes', 'No'] },
+    doNotEmail: { label: 'Do Not Email', type: 'select', editable: true, options: ['Yes', 'No'] },
+
+    // KYC & Compliance
+    pan: { label: 'PAN', type: 'text', editable: true },
+    aadhaar: { label: 'Aadhaar (masked)', type: 'text', editable: false },
+    kycStatus: {
+      label: 'KYC Status',
+      type: 'select',
+      editable: true,
+      options: ['Verified', 'Pending', 'Expired', 'Rejected'],
+    },
+    kycVerifiedDate: { label: 'KYC Verified Date', type: 'date', editable: false },
+    kycVerifiedBy: { label: 'KYC Verified By', type: 'relate', editable: false },
+    consentDate: { label: 'Consent Date', type: 'date', editable: false },
+    gdprStatus: {
+      label: 'GDPR Status',
+      type: 'select',
+      editable: false,
+      options: ['Consented', 'Withdrawn', 'Not Applicable'],
+    },
+    dataRetentionPolicy: { label: 'Data Retention Policy', type: 'text', editable: false },
+    lastAuditDate: { label: 'Last Audit Date', type: 'date', editable: false },
+
+    // CRM Insights
+    totalInteractions: { label: 'Total Interactions', type: 'number', editable: false },
+    lastInteractionDate: { label: 'Last Interaction Date', type: 'datetime', editable: false },
+    lastInteractionType: {
+      label: 'Last Interaction Type',
+      type: 'select',
+      editable: false,
+      options: ['Call', 'Email', 'Meeting', 'WhatsApp', 'Note'],
+    },
+    openDeals: { label: 'Open Deals', type: 'number', editable: false },
+    wonDeals: { label: 'Won Deals', type: 'number', editable: false },
+    totalRevenue: { label: 'Total Revenue', type: 'currency', editable: false, currency: 'INR' },
+    npsScore: { label: 'NPS Score', type: 'number', editable: false },
+    satisfactionScore: { label: 'Satisfaction Score', type: 'text', editable: false },
+    nextFollowUpDate: { label: 'Next Follow-up Date', type: 'datetime', editable: true },
+    nextFollowUpType: {
+      label: 'Next Follow-up Type',
+      type: 'select',
+      editable: true,
+      options: ['Call', 'Email', 'Meeting', 'WhatsApp'],
+    },
+    followUpOwner: { label: 'Follow-up Owner', type: 'relate', editable: true },
+    lastContacted: { label: 'Last Contacted', type: 'datetime', editable: false },
+
+    // Custom
+    customField1: { label: 'Custom Field 1', type: 'text', editable: true },
+    customField2: { label: 'Custom Field 2', type: 'text', editable: true },
+    customField3: { label: 'Custom Field 3', type: 'text', editable: true },
+    customField4: { label: 'Custom Field 4', type: 'text', editable: true },
+    referralSource: { label: 'Referral Source', type: 'text', editable: true },
+    leadConvertedFrom: { label: 'Lead Converted From', type: 'relate', editable: false },
+    campaignName: { label: 'Campaign Name', type: 'text', editable: true },
+    tags: { label: 'Tags', type: 'text', editable: true },
+  },
+}

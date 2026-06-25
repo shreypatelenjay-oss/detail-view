@@ -1,0 +1,394 @@
+@import url('https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap');
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:root {
+  /* ── Colors ──────────────────────────────────────────────────────────── */
+  --crm-bg: #f3f5f9;
+  --crm-surface: #ffffff;
+  --crm-surface-raised: #ffffff;
+  --crm-border: #e2e8f0;
+  --crm-border-light: #f1f5f9;
+  --crm-text-primary: #0f172a;
+  --crm-text-secondary: #64748b;
+  --crm-text-muted: #94a3b8;
+  --crm-text-label: #475569;   /* field labels — ~7:1 on white, comfortably AA */
+  --crm-text-inverse: #ffffff;
+
+  /* ── Accent ─────────────────────────────────────────────────────────── */
+  --crm-accent: #4f46e5;
+  --crm-accent-light: #eef2ff;
+  --crm-accent-hover: #4338ca;
+
+  /* ── Status ─────────────────────────────────────────────────────────── */
+  --crm-success: #10b981;
+  --crm-success-light: #ecfdf5;
+  --crm-warning: #f59e0b;
+  --crm-warning-light: #fffbeb;
+  --crm-danger: #ef4444;
+  --crm-danger-light: #fef2f2;
+  --crm-info: #3b82f6;
+  --crm-info-light: #eff6ff;
+
+  /* ── Shadows ────────────────────────────────────────────────────────── */
+  --crm-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --crm-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06);
+  --crm-shadow-md: 0 4px 6px rgba(0, 0, 0, 0.07), 0 2px 4px rgba(0, 0, 0, 0.06);
+  --crm-shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1), 0 4px 6px rgba(0, 0, 0, 0.05);
+
+  /* ── Radii ──────────────────────────────────────────────────────────── */
+  --crm-radius-xs: 0.125rem;
+  --crm-radius-sm: 0.25rem;
+  --crm-radius: 0.5rem;
+  --crm-radius-lg: 0.75rem;
+  --crm-radius-xl: 1rem;
+  --crm-radius-full: 9999px;
+
+  /* ── Spacing (4px base scale) ───────────────────────────────────────── */
+  --sp-0: 0;
+  --sp-1: 0.25rem;   /*  4px */
+  --sp-2: 0.5rem;    /*  8px */
+  --sp-3: 0.75rem;   /* 12px */
+  --sp-4: 1rem;      /* 16px */
+  --sp-5: 1.25rem;   /* 20px */
+  --sp-6: 1.5rem;    /* 24px */
+  --sp-8: 2rem;      /* 32px */
+  --sp-10: 2.5rem;   /* 40px */
+  --sp-12: 3rem;     /* 48px */
+
+  /* ── Layout Dimensions ──────────────────────────────────────────────── */
+  --crm-sidebar-width: 3.625rem;    /* 58px */
+  --crm-header-height: 3rem;        /* 48px */
+  --crm-breadcrumb-height: 2.75rem; /* 44px */
+  --crm-layout-max: 1400px;
+
+  /* ── Typography ─────────────────────────────────────────────────────── */
+  --crm-font: 'Nunito', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Type scale (rem) */
+  --crm-text-xs: 0.6875rem;   /* 11px */
+  --crm-text-sm: 0.75rem;     /* 12px */
+  --crm-text-base: 0.8125rem; /* 13px */
+  --crm-text-md: 0.875rem;    /* 14px */
+  --crm-text-lg: 0.9375rem;   /* 15px */
+  --crm-text-xl: 1.125rem;    /* 18px */
+  --crm-text-2xl: 1.375rem;   /* 22px — record name */
+  --crm-text-3xl: 1.75rem;    /* 28px — hero / display */
+
+  /* Font weights */
+  --crm-fw-normal: 400;
+  --crm-fw-medium: 500;
+  --crm-fw-semi: 600;
+  --crm-fw-bold: 700;
+
+  /* Line heights */
+  --crm-lh-tight: 1.25;
+  --crm-lh-normal: 1.5;
+  --crm-lh-relaxed: 1.65;
+
+  font-family: var(--crm-font);
+  font-size: 0.875rem; /* 14px base */
+  line-height: var(--crm-lh-normal);
+  color: var(--crm-text-primary);
+  background: var(--crm-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Scale base font up on larger screens */
+@media (min-width: 1200px) {
+  :root {
+    font-size: 0.9375rem; /* 15px */
+  }
+}
+@media (min-width: 1600px) {
+  :root {
+    font-size: 1rem; /* 16px max */
+  }
+}
+
+body {
+  margin: 0;
+  padding: 0;
+}
+
+#app {
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+}
+
+@media (max-width: 767px) {
+  #app {
+    height: auto;
+    overflow: visible;
+  }
+}
+
+button {
+  cursor: pointer;
+  font-family: inherit;
+  font-size: inherit;
+}
+
+/* ── Tactile click feedback ────────────────────────────────────────────── */
+/* Buttons across the app have hover states but no "pressed" state, so a
+   click registers visually only on release. A subtle scale-down on :active
+   gives immediate physical feedback the moment the pointer goes down.
+   transform isn't set by any component, so this applies app-wide; the
+   transition smooths it where a component hasn't claimed `transition`. */
+button,
+a[role='button'],
+[role='button'],
+.p-button {
+  -webkit-tap-highlight-color: transparent; /* kill the grey mobile flash */
+  touch-action: manipulation; /* remove the 300ms tap delay on touch */
+  transition: transform 0.08s ease;
+}
+
+button:active:not(:disabled):not([aria-disabled='true']),
+a[role='button']:active,
+[role='button']:active:not([aria-disabled='true']),
+.p-button:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+input,
+textarea,
+select {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+a {
+  color: var(--crm-accent);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* ── Scrollbar ─────────────────────────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: var(--crm-radius-full);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--crm-text-muted);
+}
+
+/* ── Responsive Utilities ──────────────────────────────────────────────── */
+.responsive-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.responsive-table-wrap table {
+  min-width: 600px;
+}
+
+/* ── Accessibility Utilities ───────────────────────────────────────────── */
+
+/* Visually hidden but accessible to screen readers */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+/* Focus-visible outlines — global consistent ring */
+:focus-visible {
+  outline: 2px solid var(--crm-accent);
+  outline-offset: 2px;
+}
+
+button:focus-visible,
+a:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--crm-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Skip-to-content link for keyboard users */
+.skip-link {
+  position: absolute;
+  top: -40px;
+  left: 0;
+  background: var(--crm-accent);
+  color: #fff;
+  padding: 8px 16px;
+  z-index: 9999;
+  border-radius: 0 0 4px 0;
+  font-size: 14px;
+  font-weight: 600;
+  transition: top 0.2s;
+}
+
+.skip-link:focus {
+  top: 0;
+}
+
+/* ────────────────────────────────────────────────────────────────────────
+   Shared DatePicker calendar panel
+   PrimeVue teleports DatePicker overlay panels to <body>, so the styling
+   must be global. Apply via `panel-class="crm-cal-panel"` on any DatePicker
+   to get the unified calendar look (follow-up scheduler + inline date edits).
+   ──────────────────────────────────────────────────────────────────────── */
+.crm-cal-panel {
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 0.75rem !important;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.11) !important;
+  overflow: hidden !important;
+  font-family: inherit !important;
+  margin-top: 3px !important;
+}
+
+.crm-cal-panel .p-datepicker-header {
+  background: #f8fafc !important;
+  border-bottom: 1px solid #f1f5f9 !important;
+  padding: 0.4rem 0.625rem !important;
+}
+
+.crm-cal-panel .p-datepicker-title {
+  font-size: 0.8125rem !important;
+  font-weight: 600 !important;
+  color: #1e293b !important;
+  font-family: inherit !important;
+}
+
+.crm-cal-panel .p-datepicker-select-month,
+.crm-cal-panel .p-datepicker-select-year {
+  font-size: 0.8125rem !important;
+  font-weight: 600 !important;
+  color: #1e293b !important;
+  font-family: inherit !important;
+  padding: 0.125rem 0.25rem !important;
+  border-radius: 0.3rem !important;
+}
+
+.crm-cal-panel .p-datepicker-select-month:hover,
+.crm-cal-panel .p-datepicker-select-year:hover {
+  background: #e2e8f0 !important;
+}
+
+.crm-cal-panel .p-datepicker-prev-button,
+.crm-cal-panel .p-datepicker-next-button {
+  width: 1.625rem !important;
+  height: 1.625rem !important;
+  border-radius: 0.375rem !important;
+  color: #64748b !important;
+  background: transparent !important;
+  border: none !important;
+}
+
+.crm-cal-panel .p-datepicker-prev-button:hover,
+.crm-cal-panel .p-datepicker-next-button:hover {
+  background: #e2e8f0 !important;
+  color: #1e293b !important;
+}
+
+.crm-cal-panel .p-datepicker-calendar-container {
+  padding: 0.375rem 0.625rem !important;
+}
+
+.crm-cal-panel .p-datepicker-weekday {
+  font-size: 0.625rem !important;
+  font-weight: 700 !important;
+  color: #94a3b8 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.4px !important;
+  padding: 0 !important;
+  width: 2rem !important;
+}
+
+.crm-cal-panel .p-datepicker-day-cell {
+  padding: 1px !important;
+}
+
+.crm-cal-panel .p-datepicker-day {
+  width: 1.875rem !important;
+  height: 1.875rem !important;
+  border-radius: 0.4rem !important;
+  font-size: 0.75rem !important;
+  font-family: inherit !important;
+  color: #334155 !important;
+  border: none !important;
+  background: transparent !important;
+  transition:
+    background 0.1s,
+    color 0.1s !important;
+}
+
+.crm-cal-panel .p-datepicker-day:hover {
+  background: #f1f5f9 !important;
+  color: #1e293b !important;
+}
+
+.crm-cal-panel .p-datepicker-day-selected .p-datepicker-day {
+  background: var(--crm-accent) !important;
+  color: #fff !important;
+  font-weight: 600 !important;
+}
+
+.crm-cal-panel .p-datepicker-day-today:not(.p-datepicker-day-selected) .p-datepicker-day {
+  border: 1.5px solid var(--crm-accent) !important;
+  color: var(--crm-accent) !important;
+  font-weight: 600 !important;
+  background: transparent !important;
+}
+
+.crm-cal-panel .p-datepicker-other-month .p-datepicker-day {
+  color: #cbd5e1 !important;
+}
+
+.crm-cal-panel .p-datepicker-buttonbar {
+  border-top: 1px solid #f1f5f9 !important;
+  padding: 0.3rem 0.625rem !important;
+  gap: 0.5rem !important;
+}
+
+.crm-cal-panel .p-datepicker-buttonbar .p-button {
+  font-size: 0.7rem !important;
+  font-family: inherit !important;
+  font-weight: 600 !important;
+  padding: 0.25rem 0.625rem !important;
+  border-radius: 0.3rem !important;
+  height: 1.5rem !important;
+}
+
+.crm-cal-panel .p-datepicker-buttonbar .p-button-text {
+  color: var(--crm-accent) !important;
+}
+
+.crm-cal-panel .p-datepicker-buttonbar .p-button-text:hover {
+  background: var(--crm-accent-light) !important;
+  color: #4338ca !important;
+}
+
+/* Time picker (used by inline datetime fields) — keep it visually aligned
+   with the calendar body. */
+.crm-cal-panel .p-datepicker-time-picker {
+  border-top: 1px solid #f1f5f9 !important;
+  padding: 0.4rem 0.625rem !important;
+  gap: 0.5rem !important;
+}
