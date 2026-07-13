@@ -39,6 +39,8 @@
     "closedLostDetail": "{label} marked as Closed Lost",
     "fieldUpdated": "{label} updated",
     "fieldsUpdated": "{n} fields updated",
+    "fillRequired": "Fill in all required fields to continue",
+    "autoFilled": "{label} updated · {fields} auto-filled",
     "stagePermissionDenied": "You do not have permission to change to this stage.",
     "notAllowed": "Not allowed",
     "conflictTitle": "Conflict detected",

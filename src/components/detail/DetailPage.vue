@@ -14,6 +14,7 @@ import { useCheckin } from '../../composables/useCheckin.js'
 import { useStageManager } from '../../composables/useStageManager.js'
 import { useRecordComments } from '../../composables/useRecordComments.js'
 import { usePermissions } from '../../composables/usePermissions.js'
+import { useFieldMapping } from '../../composables/useFieldMapping.js'
 import AppHeader from './layout/AppHeader.vue'
 import DetailHeader from './layout/DetailHeader.vue'
 import DetailSidebar from './layout/DetailSidebar.vue'
@@ -61,6 +62,7 @@ const route = useRoute()
 const router = useRouter()
 const toast = useToast()
 const { t } = useI18n()
+const { resolveMapping } = useFieldMapping(() => props.moduleConfig)
 
 // ── State ──────────────────────────────────────────────────────────────────
 const record = ref(cloneData(props.record))
@@ -163,9 +165,43 @@ const titleFieldKeys = computed(() => {
 })
 
 // ── Field updates ──────────────────────────────────────────────────────────
-function updateField(fieldKey, value) {
+async function updateField(fieldKey, value) {
   if (JSON.stringify(record.value[fieldKey]) === JSON.stringify(value)) return
   const label = props.moduleConfig.fields?.[fieldKey]?.label ?? fieldKey
+
+  // Mapping: editing a source field may auto-populate other fields from the
+  // related record. When it does, batch them so there's a single save + toast.
+  const { changes: mapped, mappedKeys } = await resolveMapping(fieldKey, value, record.value)
+  if (mappedKeys.length) {
+    const prevSnapshot = { [fieldKey]: record.value[fieldKey] }
+    for (const k of mappedKeys) prevSnapshot[k] = record.value[k]
+
+    record.value = {
+      ...record.value,
+      [fieldKey]: value,
+      ...mapped,
+      lastActivityDesc: `${label} updated`,
+      lastContacted: new Date().toISOString(),
+    }
+    const mappedLabels = mappedKeys
+      .map((k) => props.moduleConfig.fields?.[k]?.label ?? k)
+      .join(', ')
+    emitRecordUpdate(record.value, {
+      summary: t('common.saved'),
+      detail: t('record.autoFilled', { label, fields: mappedLabels }),
+    })
+    // Offer an undo that restores the pre-mapping values in one batch.
+    toast.add({
+      severity: 'info',
+      group: 'undo',
+      summary: t('record.autoFilled', { label, fields: mappedLabels }),
+      detail: t('record.fieldsUpdated', { n: mappedKeys.length + 1 }),
+      life: 6000,
+      undo: () => updateFields({ ...prevSnapshot }),
+    })
+    return
+  }
+
   record.value = {
     ...record.value,
     [fieldKey]: value,

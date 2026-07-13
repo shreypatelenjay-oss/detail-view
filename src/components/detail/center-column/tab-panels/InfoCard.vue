@@ -1,9 +1,10 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, reactive, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import FieldRenderer from './FieldRenderer.vue'
 import { usePermissions } from '../../../../composables/usePermissions.js'
 import { formatAddress } from '../../../../utils/address.js'
+import { expandDependentFields } from '../../../../utils/dependentFields.js'
 
 const props = defineProps({
   title: { type: String, required: true },
@@ -21,20 +22,111 @@ const { t } = useI18n()
 const { canEdit, canView } = usePermissions()
 
 function fieldVisible(key) {
-  return canView(props.module, key)
+  if (!canView(props.module, key)) return false
+  // A dependent field shows as its own cell only once the record already
+  // satisfies its condition. Until then it surfaces inline under its parent
+  // during edit (and is staged via `pending`), so hide the standalone cell to
+  // avoid a duplicate. While its parent is being edited inline we also hide the
+  // saved cell so the inline editor below the parent is the single entry point.
+  const dep = props.fieldDefs[key]?.dependsOn
+  if (dep) {
+    if (dep.field in pending) return false
+    const cond = expandDependentFields(props.fieldDefs, [dep.field], props.record)
+    return cond.includes(key)
+  }
+  return true
 }
 
 function fieldEditable(key) {
+  if (formulaLockedKeys.value.has(key)) return false
   const def = props.fieldDefs[key]
   return canEdit(props.module, key, !!def?.editable)
 }
 
-const emit = defineEmits(['update-field'])
+// ── Formula lock ─────────────────────────────────────────────────────────────
+// A field is inline-locked if it is a formula field, or if it is listed as an
+// input of some other formula field. Both must be edited on the full Edit Page.
+const formulaLockedKeys = computed(() => {
+  const locked = new Set()
+  for (const [key, def] of Object.entries(props.fieldDefs ?? {})) {
+    if (def?.formula?.inputs) {
+      locked.add(key)
+      for (const input of def.formula.inputs) locked.add(input)
+    }
+  }
+  return locked
+})
+
+function fieldLocked(key) {
+  return formulaLockedKeys.value.has(key)
+}
+
+const emit = defineEmits(['update-field', 'update-fields'])
 
 const open = ref(props.defaultOpen)
 
+// ── Inline dependent-field expansion ─────────────────────────────────────────
+// While a parent field is being edited inline, the value it produces can reveal
+// a dependent (e.g. competitor = 'Other' ⇒ "Specify Competitor"). We stage the
+// parent's pending value here so the dependent renders right below it, collect
+// the dependent's value, then commit parent + dependent in one batched save.
+const pending = reactive({}) // fieldKey → staged value awaiting its dependents
+const dependentDrafts = reactive({}) // dependentKey → its entered value
+
+// Effective values = record overlaid with anything currently staged, used to
+// evaluate dependsOn conditions live.
+const effectiveValues = computed(() => ({ ...props.record, ...pending }))
+
+// For a given trigger field, the dependent keys revealed *by its pending value*
+// that are not already part of this panel's own field list.
+function dependentsFor(triggerKey) {
+  if (!(triggerKey in pending)) return []
+  const expanded = expandDependentFields(props.fieldDefs, [triggerKey], effectiveValues.value)
+  return expanded.filter(
+    (k) => k !== triggerKey && props.fieldDefs[k]?.dependsOn?.field === triggerKey
+  )
+}
+
+function clearPending(triggerKey) {
+  delete pending[triggerKey]
+  for (const k of Object.keys(dependentDrafts)) delete dependentDrafts[k]
+}
+
 function onFieldUpdate(key, value) {
-  emit('update-field', { key, value })
+  // No mapping/dependents: stage nothing, emit the single update as before.
+  // Does this field's new value reveal any dependents?
+  pending[key] = value
+  const deps = dependentsFor(key)
+  if (deps.length === 0) {
+    // Mapping is resolved upstream (DetailPage); emit the plain single update.
+    clearPending(key)
+    emit('update-field', { key, value })
+    return
+  }
+  // Seed dependent drafts from current record values so unchanged ones persist.
+  for (const dep of deps) {
+    if (!(dep in dependentDrafts)) dependentDrafts[dep] = props.record[dep] ?? null
+  }
+}
+
+function dependentsReady(triggerKey) {
+  return dependentsFor(triggerKey).every((dep) => {
+    if (!props.fieldDefs[dep]?.required) return true
+    const v = dependentDrafts[dep]
+    return v !== null && v !== undefined && v !== ''
+  })
+}
+
+function commitWithDependents(triggerKey) {
+  if (!dependentsReady(triggerKey)) return
+  const changes = { [triggerKey]: pending[triggerKey] }
+  for (const dep of dependentsFor(triggerKey)) changes[dep] = dependentDrafts[dep]
+  clearPending(triggerKey)
+  emit('update-fields', changes)
+}
+
+function onDependentUpdate(depKey, value) {
+  dependentDrafts[depKey] = value
 }
 
 // Check if a field should span the full grid width (textarea / non-grid-2)
@@ -90,24 +182,58 @@ function copyAddressToClipboard() {
     <div class="card-body" :class="{ collapsed: !open }">
       <div class="card-body-inner">
         <div class="info-grid">
-          <div v-for="key in fieldKeys" v-show="fieldVisible(key)" :key="key" :class="'info-cell'">
-            <div class="lbl">{{ fieldDefs[key]?.label ?? key }}</div>
-            <div
-              class="val"
-              :class="{ link: fieldDefs[key]?.type === 'url' || fieldDefs[key]?.type === 'email' }"
-            >
-              <FieldRenderer
-                :field-key="key"
-                :field-def="fieldDefs[key] ?? { type: 'text', editable: false }"
-                :value="record[key]"
-                :editable="fieldEditable(key)"
-                :verified-at="
-                  fieldDefs[key]?.verifiedAtKey ? record[fieldDefs[key].verifiedAtKey] : null
-                "
-                @update="onFieldUpdate(key, $event)"
-              />
+          <template v-for="key in fieldKeys" :key="key">
+            <div v-show="fieldVisible(key)" class="info-cell">
+              <div class="lbl">{{ fieldDefs[key]?.label ?? key }}</div>
+              <div
+                class="val"
+                :class="{ link: fieldDefs[key]?.type === 'url' || fieldDefs[key]?.type === 'email' }"
+              >
+                <FieldRenderer
+                  :field-key="key"
+                  :field-def="fieldDefs[key] ?? { type: 'text', editable: false }"
+                  :value="record[key]"
+                  :editable="fieldEditable(key)"
+                  :locked="fieldLocked(key)"
+                  :verified-at="
+                    fieldDefs[key]?.verifiedAtKey ? record[fieldDefs[key].verifiedAtKey] : null
+                  "
+                  @update="onFieldUpdate(key, $event)"
+                />
+              </div>
+
+              <!-- Inline dependent fields revealed by this field's pending value.
+                   Authored guidance: keep dependents in the same panel as the parent. -->
+              <div v-if="dependentsFor(key).length" class="dependent-block">
+                <div v-for="dep in dependentsFor(key)" :key="dep" class="dependent-row">
+                  <div class="lbl">
+                    {{ fieldDefs[dep]?.label ?? dep }}
+                    <span v-if="fieldDefs[dep]?.required" class="dependent-required">*</span>
+                  </div>
+                  <FieldRenderer
+                    :field-key="dep"
+                    :field-def="fieldDefs[dep] ?? { type: 'text', editable: true }"
+                    :value="dependentDrafts[dep]"
+                    :editable="fieldEditable(dep)"
+                    @update="onDependentUpdate(dep, $event)"
+                  />
+                </div>
+                <div class="dependent-actions">
+                  <button class="dependent-cancel" @click="clearPending(key)">
+                    {{ t('common.cancel') }}
+                  </button>
+                  <button
+                    class="dependent-save"
+                    :disabled="!dependentsReady(key)"
+                    :title="!dependentsReady(key) ? t('record.fillRequired') : undefined"
+                    @click="commitWithDependents(key)"
+                  >
+                    {{ t('common.save') }}
+                  </button>
+                </div>
+              </div>
             </div>
-          </div>
+          </template>
         </div>
 
       </div>
@@ -277,6 +403,57 @@ function copyAddressToClipboard() {
   max-width: 100%;
   word-break: break-word;
   overflow-wrap: break-word;
+}
+
+/* ── Inline dependent fields (revealed below their parent during edit) ──── */
+.dependent-block {
+  margin-top: var(--sp-2);
+  padding-left: 12px;
+  border-left: 2px solid var(--crm-accent-light, #e0e7ff);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.dependent-row {
+  display: flex;
+  flex-direction: column;
+}
+
+.dependent-required {
+  color: #ef4444;
+}
+
+.dependent-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.dependent-cancel,
+.dependent-save {
+  padding: 4px 12px;
+  border-radius: var(--crm-radius-sm);
+  font-size: var(--crm-text-sm);
+  font-weight: var(--crm-fw-semi);
+  cursor: pointer;
+}
+
+.dependent-cancel {
+  background: none;
+  border: 1px solid var(--crm-border);
+  color: var(--crm-text-secondary);
+}
+
+.dependent-save {
+  background: var(--crm-accent);
+  border: none;
+  color: #fff;
+}
+
+.dependent-save:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 /* ── Responsive: single column on small screens ───────────────────────── */

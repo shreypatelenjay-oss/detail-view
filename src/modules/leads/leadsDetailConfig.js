@@ -63,11 +63,14 @@ export const leadsDetailConfig = {
           defaultOpen: true,
           layout: 'grid-2',
           fields: [
+            'company',
             'leadSource',
             'leadOwner',
             'companySize',
             'industry',
             'annualRevenue',
+            'region',
+            'dealValue',
             'productInterest',
             'createdDate',
             'website',
@@ -80,7 +83,15 @@ export const leadsDetailConfig = {
           collapsible: true,
           defaultOpen: true,
           layout: 'grid-2',
-          fields: ['competitor', 'budgetRange', 'decisionTimeline', 'painPoints', 'description'],
+          fields: [
+            'competitor',
+            'competitorDetail',
+            'budgetRange',
+            'decisionTimeline',
+            'painPoints',
+            'notes',
+            'description',
+          ],
         },
       ],
     },
@@ -297,20 +308,22 @@ export const leadsDetailConfig = {
   // ── Right Panel ────────────────────────────────────────────────────────
   rightPanel: {
     quickInsights: {
-      assignedField: 'assignedTo',
-      assignedLabel: 'Assigned To',
+      assignedField: 'leadOwner',
+      assignedLabel: 'Lead Owner',
+      followUpField: 'nextFollowUpDate',
+      followUpTypeField: 'nextFollowUpType',
+      lastContactedField: 'lastContacted',
     },
     relatedModules: {
       enabled: true,
       // History is surfaced automatically (via historyTab) above this list.
+      // Real-world lead relationships: the contact/account/opportunity a lead
+      // converts into, plus file attachments.
       modules: [
         { key: 'attachments', createOnly: true },
-        'bugs',
-        'eventMembers',
-        'childTickets',
-        'leads',
-        'freeCrm',
-        'quotations',
+        'contacts',
+        'accounts',
+        'opportunities',
       ],
     },
   },
@@ -326,13 +339,28 @@ export const leadsDetailConfig = {
     },
     firstName: { label: 'First Name', type: 'text', editable: true },
     lastName: { label: 'Last Name', type: 'text', editable: true },
+    company: { label: 'Company', type: 'text', editable: true },
     email: { label: 'Email', type: 'email', editable: true, verifiedAtKey: 'emailVerifiedAt' },
     phone: { label: 'Phone Number', type: 'phone', editable: true, verifiedAtKey: 'phoneVerifiedAt' },
     mobilePhone: { label: 'Mobile Phone', type: 'phone', editable: true },
     jobTitle: { label: 'Job Title', type: 'text', editable: true },
     department: { label: 'Department', type: 'text', editable: true },
-    contactOwner: { label: 'Contact Owner', type: 'relate', editable: true },
-    leadOwner: { label: 'Lead Owner', type: 'relate', editable: true },
+    contactOwner: {
+      label: 'Contact Owner',
+      type: 'relate',
+      editable: true,
+      relateModule: 'contacts',
+      relateLabelField: 'firstName',
+      // Inline Edit mapping: choosing a Contact Owner auto-fills the lead's
+      // Job Title and Department from that contact record (one batched save).
+      mapping: {
+        mapsTo: [
+          { field: 'jobTitle', from: 'jobTitle' },
+          { field: 'department', from: 'department' },
+        ],
+      },
+    },
+    leadOwner: { label: 'Lead Owner', type: 'relate', editable: true, relateModule: 'contacts', relateLabelField: 'firstName' },
     lastContacted: { label: 'Last Contacted', type: 'datetime', editable: false },
 
     // Status & Stage
@@ -369,9 +397,17 @@ export const leadsDetailConfig = {
       options: ['$10M - $20M', '$45M – $60M', '$100M+'],
     },
     productInterest: { label: 'Product Interest', type: 'text', editable: true },
+    region: {
+      label: 'Region',
+      type: 'select',
+      editable: true,
+      options: ['Mumbai', 'Bangalore', 'Chennai', 'Pune', 'Hyderabad', 'Delhi NCR', 'Kolkata'],
+    },
+    dealValue: { label: 'Estimated Deal Value', type: 'currency', editable: true, currency: 'INR' },
+    notes: { label: 'Notes', type: 'textarea', editable: true },
     createdDate: { label: 'Created Date', type: 'date', editable: false },
     website: { label: 'Website', type: 'url', editable: true },
-    competitor: { label: 'Competitor', type: 'select', editable: true, required: true, options: ['Salesforce', 'HubSpot', 'Zoho', 'Pipedrive', 'Other'] },
+    competitor: { label: 'Competitor', type: 'select', editable: true, required: true, options: ['Salesforce', 'HubSpot', 'Zoho CRM', 'Freshsales', 'Pipedrive', 'Microsoft Dynamics 365', 'Salesforce Essentials', 'HubSpot CRM', 'Other'] },
     competitorDetail: { label: 'Specify Competitor', type: 'text', editable: true, required: true, dependsOn: { field: 'competitor', value: 'Other' } },
     budgetRange: {
       label: 'Budget Range',
@@ -427,7 +463,16 @@ export const leadsDetailConfig = {
       options: ['Immediate', 'Within 3 months', 'Within 6 months', 'No timeline'],
     },
     decisionMaker: { label: 'Decision Maker', type: 'text', editable: true },
-    estimatedDealSize: { label: 'Estimated Deal Size', type: 'currency', editable: true, currency: 'INR' },
+    // Formula field: derived from Deal Value and Number of Users. Inline-locked —
+    // it and both its inputs show a lock and route to the full Edit Page, where
+    // all inputs are visible and recalculation is consistent.
+    estimatedDealSize: {
+      label: 'Estimated Deal Size',
+      type: 'currency',
+      editable: true,
+      currency: 'INR',
+      formula: { inputs: ['dealValue', 'numberOfUsers'] },
+    },
     numberOfUsers: { label: 'Number of Users', type: 'number', editable: true },
     currentSolution: { label: 'Current Solution', type: 'text', editable: true },
     reasonForChange: { label: 'Reason for Change', type: 'textarea', editable: true },
@@ -479,7 +524,7 @@ export const leadsDetailConfig = {
     },
     followUpNote: { label: 'Follow-up Note', type: 'textarea', editable: true },
     callbackScheduled: { label: 'Callback Scheduled', type: 'datetime', editable: true },
-    assignedTeleCaller: { label: 'Assigned Tele Caller', type: 'relate', editable: true },
+    assignedTeleCaller: { label: 'Assigned Tele Caller', type: 'relate', editable: true, relateModule: 'contacts', relateLabelField: 'firstName' },
     nurtureStage: {
       label: 'Nurture Stage',
       type: 'select',
@@ -494,10 +539,10 @@ export const leadsDetailConfig = {
     isConverted: { label: 'Converted', type: 'select', editable: false, options: ['Yes', 'No'] },
     convertedDate: { label: 'Converted Date', type: 'date', editable: false },
     convertedTo: { label: 'Converted To', type: 'text', editable: false },
-    convertedAccount: { label: 'Converted Account', type: 'relate', editable: false },
-    convertedContact: { label: 'Converted Contact', type: 'relate', editable: false },
-    convertedDeal: { label: 'Converted Deal', type: 'relate', editable: false },
-    conversionOwner: { label: 'Conversion Owner', type: 'relate', editable: false },
+    convertedAccount: { label: 'Converted Account', type: 'relate', editable: false, relateModule: 'accounts', relateLabelField: 'name' },
+    convertedContact: { label: 'Converted Contact', type: 'relate', editable: false, relateModule: 'contacts', relateLabelField: 'firstName' },
+    convertedDeal: { label: 'Converted Deal', type: 'relate', editable: false, relateModule: 'opportunities', relateLabelField: 'name' },
+    conversionOwner: { label: 'Conversion Owner', type: 'relate', editable: false, relateModule: 'contacts', relateLabelField: 'firstName' },
     disqualifiedReason: {
       label: 'Disqualified Reason',
       type: 'select',
@@ -505,6 +550,6 @@ export const leadsDetailConfig = {
       options: ['Not a fit', 'No budget', 'No authority', 'Bad timing', 'Duplicate', 'Other'],
     },
     disqualifiedDate: { label: 'Disqualified Date', type: 'date', editable: false },
-    disqualifiedBy: { label: 'Disqualified By', type: 'relate', editable: false },
+    disqualifiedBy: { label: 'Disqualified By', type: 'relate', editable: false, relateModule: 'contacts', relateLabelField: 'firstName' },
   },
 }

@@ -1,5 +1,21 @@
+<script>
+// Module-level (shared across all FieldRenderer instances): the single contacts
+// popover that is currently open, so opening one closes any other.
+let openPopover = null
+
+// Close whichever contacts popover is currently open, regardless of which field
+// instance owns it. Used so a quick action on one field dismisses another
+// field's open popover (e.g. firing a phone action while the email "+N" is open).
+function closeOpenPopover() {
+  if (openPopover) {
+    openPopover.hide()
+    openPopover = null
+  }
+}
+</script>
+
 <script setup>
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, nextTick } from 'vue'
 import InputText from 'primevue/inputtext'
 import Select from 'primevue/select'
 import Textarea from 'primevue/textarea'
@@ -32,6 +48,10 @@ const props = defineProps({
   // the "+N more" popup). The array is the set of allowed action keys for this
   // module (e.g. ['whatsapp','email','call','sms']); empty = no icons shown.
   actions: { type: Array, default: () => [] },
+  // Config-driven inline lock (formula fields and their inputs). When true the
+  // field cannot be inline-edited; a lock icon + tooltip points to the Edit Page.
+  locked: { type: Boolean, default: false },
+  lockedReason: { type: String, default: 'Calculated field — not editable here' },
 })
 
 const showEditor = computed(() => editing.value)
@@ -65,6 +85,10 @@ const fieldActions = computed(() => {
 function triggerAction(type, value) {
   const v = value ?? (Array.isArray(props.value) ? props.value[0] : props.value)
   emit('action', { type, value: v })
+  // Dismiss any open "+N more" popover whenever a quick action fires — including
+  // one owned by a *different* field (e.g. clicking a phone action while the
+  // email popover is open).
+  closeOpenPopover()
 }
 
 const editing = ref(false)
@@ -191,6 +215,9 @@ function makePrimary(index) {
 }
 
 function startEdit() {
+  // Locked (formula) fields are not inline-editable. The lock icon is a
+  // non-interactive affordance shown on hover — clicking it does nothing.
+  if (props.locked) return
   if (!props.editable) return
   seedDraft()
   editing.value = true
@@ -402,9 +429,27 @@ const phoneFlag = computed(() => {
 
 const op = ref()
 const toggle = (event) => {
+  // Only one contacts popover may be open at a time across all fields, so close
+  // any other field's open popover before toggling this one (e.g. clicking the
+  // phone "+N more" while the email popover is open dismisses the email one).
+  if (openPopover && openPopover !== op.value) {
+    const other = openPopover
+    openPopover = null
+    other.hide()
+    // The other popover's outside-click listener will swallow this same click,
+    // so open ours on the next tick once that teardown has finished.
+    const target = event.currentTarget
+    nextTick(() => {
+      op.value.show({ currentTarget: target }, target)
+      openPopover = op.value
+    })
+    return
+  }
   op.value.toggle(event)
+  openPopover = openPopover === op.value ? null : op.value
 }
 const closePopover = () => {
+  if (openPopover === op.value) openPopover = null
   op.value?.hide()
 }
 
@@ -669,8 +714,16 @@ function copyValue() {
                 <i :class="ACTION_META[act].icon" />
               </button>
             </div>
+            <span
+              v-if="locked"
+              class="field-edit-btn field-lock-btn"
+              :title="lockedReason"
+              aria-hidden="true"
+            >
+              <i class="pi pi-lock" />
+            </span>
             <button
-              v-if="editable && (isEmpty || (fieldDef.type !== 'email' && fieldDef.type !== 'phone'))"
+              v-else-if="editable && (isEmpty || (fieldDef.type !== 'email' && fieldDef.type !== 'phone'))"
               class="field-edit-btn"
               title="Edit"
               @click="startEdit"
@@ -940,6 +993,16 @@ function copyValue() {
 }
 
 .field-edit-btn--in-drawer {
+  opacity: 1;
+}
+
+/* Lock affordance for formula / formula-input fields — revealed on hover, like
+   the edit pencil. Non-interactive: it only signals the field can't be edited
+   inline (a tooltip explains why). */
+.field-lock-btn {
+  cursor: default;
+}
+.field-renderer:hover .field-lock-btn {
   opacity: 1;
 }
 

@@ -4,6 +4,7 @@ import InputText from 'primevue/inputtext'
 import Select from 'primevue/select'
 import Textarea from 'primevue/textarea'
 import { useFocusTrap } from '../../../composables/useFocusTrap.js'
+import { expandDependentFields } from '../../../utils/dependentFields.js'
 
 const props = defineProps({
   open: { type: Boolean, default: false },
@@ -21,26 +22,9 @@ const { handleKeydown } = useFocusTrap(cardRef, () => props.open, () => emit('ca
 const drafts = reactive({})
 
 // Expand stageFields by recursively adding dependent fields whose conditions are met
-const visibleFields = computed(() => {
-  const result = [...(props.stageFields ?? [])]
-  let changed = true
-  while (changed) {
-    changed = false
-    for (const [key, def] of Object.entries(props.fieldDefs ?? {})) {
-      if (result.includes(key)) continue
-      if (!def.dependsOn) continue
-      const { field, value, values } = def.dependsOn
-      if (!result.includes(field)) continue
-      const parentVal = drafts[field]
-      const matches = Array.isArray(values) ? values.includes(parentVal) : parentVal === value
-      if (matches) {
-        result.push(key)
-        changed = true
-      }
-    }
-  }
-  return result
-})
+const visibleFields = computed(() =>
+  expandDependentFields(props.fieldDefs, props.stageFields, drafts)
+)
 
 // Clear drafts for fields that become hidden so no stale values leak
 watch(visibleFields, (visible, prev) => {

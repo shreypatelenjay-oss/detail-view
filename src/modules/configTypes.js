@@ -13,6 +13,33 @@
  */
 
 /**
+ * @typedef {Object} MappingRule
+ * One auto-populated target produced when a source field changes. The target is
+ * filled from a property on the related record the source field points to.
+ * @property {string} field - Key of the target field to auto-populate on this record.
+ * @property {string} from  - Property on the looked-up related record to copy across.
+ */
+
+/**
+ * @typedef {Object} FieldMapping
+ * Declares that editing this (source) field should auto-populate other fields by
+ * looking up the related record it references and copying values across. Used by
+ * Inline Edit (see useFieldMapping). Typically set on a `relate` field.
+ * @property {MappingRule[]} mapsTo        - Targets to auto-populate from the related record.
+ * @property {boolean}       [onlyIfEmpty] - When true, only fill a target that is
+ *                                           currently blank (never overwrite user input).
+ */
+
+/**
+ * @typedef {Object} FieldFormula
+ * Marks this field as computed from other fields (e.g. GST, Total Amount). For
+ * Inline Edit, both the formula field AND every key in `inputs` are inline-locked:
+ * they show a lock + tooltip and must be edited on the full Edit Page, where all
+ * inputs are visible together. Recalculation is left to the Edit Page / backend.
+ * @property {string[]} inputs - Field keys this value is derived from.
+ */
+
+/**
  * @typedef {Object} FieldDef
  * @property {string}      label    - Display label for the field.
  * @property {FieldType}   type     - Input/display type.
@@ -24,9 +51,17 @@
  *                                              (e.g. 'name'). Required when type is 'relate'.
  * @property {boolean}    [required]   - When true, the field must be filled before a stage move can
  *                                       be confirmed in StageFieldsModal.
- * @property {DependsOn}  [dependsOn]  - When set, the field only appears in StageFieldsModal once
- *                                       the referenced parent field is visible and matches the
- *                                       given value/values. Supports arbitrary nesting depth.
+ * @property {DependsOn}  [dependsOn]  - When set, the field only appears in StageFieldsModal (and
+ *                                       inline below its parent during Inline Edit) once the
+ *                                       referenced parent field is visible and matches the given
+ *                                       value/values. Supports arbitrary nesting depth.
+ *                                       NOTE for admins: author a dependent field in the SAME panel
+ *                                       as its parent so its inline-expanded editor appears in its
+ *                                       natural location.
+ * @property {FieldMapping} [mapping]  - When set, editing this field auto-populates other fields
+ *                                       from the related record (Inline Edit; see useFieldMapping).
+ * @property {FieldFormula} [formula]  - When set, this is a computed field. It and its `inputs` are
+ *                                       inline-locked — edited only on the full Edit Page.
  */
 
 /**

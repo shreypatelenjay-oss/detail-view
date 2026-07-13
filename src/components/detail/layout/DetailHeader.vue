@@ -177,7 +177,7 @@ function handleMenuAction(action) {
 
 <style scoped>
 .detail-breadcrumb {
-  min-height: 2.75rem;
+  min-height: 2.25rem;
   background: var(--crm-surface);
   border-bottom: 1px solid #e2e8f0;
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
@@ -185,7 +185,7 @@ function handleMenuAction(action) {
   align-items: center;
   justify-content: space-between;
   gap: var(--sp-3);
-  padding: var(--sp-2) var(--sp-5);
+  padding: var(--sp-1) var(--sp-5);
   flex-shrink: 0;
   z-index: 6;
 }
@@ -244,8 +244,8 @@ function handleMenuAction(action) {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 1.875rem;
-  height: 1.875rem;
+  width: 1.625rem;
+  height: 1.625rem;
   border: 1.5px solid #e2e8f0;
   border-radius: 0.4375rem;
   background: var(--crm-surface);
@@ -277,8 +277,8 @@ function handleMenuAction(action) {
 
 /* Breadcrumb buttons */
 .bc-btn {
-  height: 2.125rem;
-  padding: 0 var(--sp-3);
+  height: 1.625rem;
+  padding: 0 var(--sp-2);
   border-radius: 0.375rem;
   border: 1px solid #cbd5e1;
   background: var(--crm-surface);
@@ -311,8 +311,8 @@ function handleMenuAction(action) {
 
 /* More icon button */
 .bc-icon-btn {
-  width: 2.125rem;
-  height: 2.125rem;
+  width: 1.625rem;
+  height: 1.625rem;
   border-radius: 0.375rem;
   border: 1px solid #cbd5e1;
   background: var(--crm-surface);
